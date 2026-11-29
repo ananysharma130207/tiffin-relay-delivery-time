@@ -1,4 +1,7 @@
 # Raw data is tracked with DVC (see data/*.dvc), not git
+#
+G220
+.commandcode
 data/processed/
 mlruns/
 mlartifacts/
@@ -9,6 +12,10 @@ __pycache__/
 venv/
 .DS_Store
 .pytest_cache/
+.coverage
+.coverage.*
+.ruff_cache/
+htmlcov/
 .env
 deploy/.env
 
