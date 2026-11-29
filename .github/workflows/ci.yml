@@ -81,6 +81,7 @@ jobs:
         with:
           context: .
           tags: mp098-api:1.0
+          load: true
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
       - name: Web image
@@ -90,3 +91,13 @@ jobs:
           tags: mp098-web:1.0
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
+      - name: Run the API image and smoke-test it
+        run: |
+          docker run -d --rm --name mp098-api -p 8000:8000 mp098-api:1.0
+          bash scripts/ci/smoke.sh http://127.0.0.1:8000
+      - name: Collect API logs when the smoke test fails
+        if: failure()
+        run: docker logs mp098-api || true
+      - name: Stop the API container
+        if: always()
+        run: docker stop mp098-api || true
