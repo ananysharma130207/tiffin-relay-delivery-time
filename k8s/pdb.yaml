@@ -1,0 +1,14 @@
+# Keep the prediction API available during voluntary disruptions
+# (node drains, cluster upgrades). With 3 replicas, at most one may go
+# down at a time, so /predict never loses quorum.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mp098-api-pdb
+  labels:
+    app: mp098-api
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: mp098-api

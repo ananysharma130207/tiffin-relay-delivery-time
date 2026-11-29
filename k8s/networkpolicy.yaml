@@ -1,0 +1,24 @@
+# Only the web front end and the Prometheus scraper may reach the API on 8000.
+# Everything else is denied, so the model service is not exposed cluster-wide.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mp098-api
+  labels:
+    app: mp098-api
+spec:
+  podSelector:
+    matchLabels:
+      app: mp098-api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: mp098-web
+        - podSelector:
+            matchLabels:
+              app: prometheus
+      ports:
+        - protocol: TCP
+          port: 8000
