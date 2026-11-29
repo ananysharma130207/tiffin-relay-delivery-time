@@ -10,7 +10,7 @@ SCSE3040 MLOps mini project — predicting `delivery_min` (regression, MAE) for 
 
 | Enrolment no. | Name |
 |---|---|
-| S24CSEU1089 | Anany Sharma |
+| S24CSEU1089 | Anany Sharma (`ananysharma130207`) |
 | S24CSEU1049 | Archit Gupta |
 | S24CSEU1229 | Akshat Rastogi |
 | S24CSEU1057 | Doni Sehrawat |
