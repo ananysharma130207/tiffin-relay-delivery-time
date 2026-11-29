@@ -97,6 +97,9 @@ jobs:
       name: production
       url: ${{ vars.DEPLOY_URL }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
       - name: Wait for Watchtower to roll out ${{ env.SHA }}
         run: |
           for i in $(seq 1 40); do
@@ -106,10 +109,5 @@ jobs:
             sleep 15
           done
           echo "::error::The server did not pick up $SHA within 10 minutes"; exit 1
-      - name: Smoke test the prediction path and the client rules
-        run: |
-          ok='{"distance_km":12,"tiffins":30,"handovers":3,"wait_at_station_min":10,"rider_age":35,"temp_c":28,"transport":"scooter","route_zone":"Old City"}'
-          curl -fsS -X POST "${{ vars.DEPLOY_URL }}/api/predict" -H 'content-type: application/json' -d "$ok" | tee /dev/stderr | jq -e '.delivery_min > 0'
-          bad=$(echo "$ok" | jq -c '.distance_km = 40')
-          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "${{ vars.DEPLOY_URL }}/api/predict" -H 'content-type: application/json' -d "$bad")
-          [ "$code" = "422" ] || { echo "::error::distance 40 km gave $code, expected 422"; exit 1; }
+      - name: Smoke test the live prediction path and client rules
+        run: bash scripts/ci/smoke.sh "${{ vars.DEPLOY_URL }}/api"
