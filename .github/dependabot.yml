@@ -1,0 +1,43 @@
+# Keep the supply chain patched without manual busywork.
+# Each ecosystem opens its own grouped PR, so a security bump never hides
+# inside a large feature branch.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule: {interval: weekly, day: monday}
+    open-pull-requests-limit: 5
+    commit-message: {prefix: "deps(pip)"}
+    groups:
+      python-minor:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: npm
+    directory: "/web"
+    schedule: {interval: weekly, day: monday}
+    open-pull-requests-limit: 5
+    commit-message: {prefix: "deps(npm)"}
+    groups:
+      web-minor:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: {interval: weekly, day: monday}
+    open-pull-requests-limit: 5
+    commit-message: {prefix: "deps(actions)"}
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: "/"
+    schedule: {interval: weekly, day: monday}
+    commit-message: {prefix: "deps(docker)"}
+
+  - package-ecosystem: docker
+    directory: "/web"
+    schedule: {interval: weekly, day: monday}
+    commit-message: {prefix: "deps(docker-web)"}
