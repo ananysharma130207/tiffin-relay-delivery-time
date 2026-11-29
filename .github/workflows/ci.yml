@@ -23,9 +23,11 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt ruff
       - name: Lint
-        run: ruff check src app tests deploy
+        run: ruff check src app tests deploy scripts
       - name: "Tests (data-dependent tests skip: raw CSVs live in DVC)"
         run: pytest -q
+      - name: Model and submission artefacts are consistent
+        run: python scripts/ci/check_artifacts.py
       - name: findings.yaml is valid and complete
         run: |
           python - <<'PY'
