@@ -28,6 +28,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write        # keyless signing of the provenance attestation
+      attestations: write    # publish the build provenance to the repo
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,6 +41,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push mp098-api
+        id: api
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -52,6 +55,7 @@ jobs:
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
       - name: Push mp098-web
+        id: web
         uses: docker/build-push-action@v6
         with:
           context: web
@@ -62,6 +66,27 @@ jobs:
             ${{ env.REGISTRY }}/mp098-web:${{ env.SHA }}
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
+      - name: Attest API image provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ env.REGISTRY }}/mp098-api
+          subject-digest: ${{ steps.api.outputs.digest }}
+          push-to-registry: true
+      - name: Attest web image provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ env.REGISTRY }}/mp098-web
+          subject-digest: ${{ steps.web.outputs.digest }}
+          push-to-registry: true
+      - name: Record the immutable image digests
+        run: |
+          {
+            echo "### Published images"
+            echo "| image | digest |"
+            echo "|---|---|"
+            echo "| mp098-api | \`${{ steps.api.outputs.digest }}\` |"
+            echo "| mp098-web | \`${{ steps.web.outputs.digest }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   verify:
     name: Verify the live deployment
