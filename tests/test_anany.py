@@ -3,8 +3,8 @@ Unit tests contributed by Anany Sharma (S24CSEU1089, ananysharma130207).
 Validates model prediction schema and safety constraints for Bhopal Tiffin Relay Delivery.
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)
