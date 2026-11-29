@@ -20,12 +20,14 @@ services:
     env_file: [{path: .env, required: false}]   # GEMINI_API_KEY
     ports: ["127.0.0.1:8000:8000"]
     restart: unless-stopped
+    stop_grace_period: 20s          # let in-flight /predict requests finish
     logging: *logging
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 15s
       timeout: 5s
       retries: 3
+      start_period: 20s             # model load time before failures count
     labels: ["com.centurylinklabs.watchtower.enable=true"]
 
   web:
@@ -35,7 +37,14 @@ services:
     ports: ["127.0.0.1:3000:3000"]
     depends_on: {api: {condition: service_healthy}}
     restart: unless-stopped
+    stop_grace_period: 10s
     logging: *logging
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     labels: ["com.centurylinklabs.watchtower.enable=true"]
 
   caddy:
