@@ -3,5 +3,7 @@
 - **Enrolment No:** S24CSEU1089
 - **GitHub Username:** `ananysharma130207`
 - **Modules & Tasks Authored:**
-  1. **API Validation & Safety Rules Testing (`tests/test_anany.py`):** Implemented dedicated unit tests validating Pydantic request schema constraints (`distance_km <= 35` and `temp_c >= 5`), ensuring non-compliant requests correctly return HTTP 422 status codes as mandated by the Bhopal Dabba Relay Union client rules.
-  2. **Pipeline Integration & Quality Assurance:** Contributed to verification of the data cleaning pipeline, regression model validation, and FastAPI integration test suite (`pytest`).
+  1. **API Validation & Safety Rules Testing (`tests/test_anany.py`):** Added unit tests for Pydantic request constraints, including the 35 km distance limit and minimum temperature rule, and checked that invalid requests return HTTP 422.
+  2. **Prediction Request Schema Test Coverage (`tests/test_anany_schema.py`):** Added parameterized tests for numeric lower/upper boundaries, missing required fields, invalid enum values, and rejection of unexpected fields.
+  3. **Test Documentation (`docs/prediction-api-schema-tests.md`):** Documented the API request constraints and mapped the validation rules to the related pytest files.
+
